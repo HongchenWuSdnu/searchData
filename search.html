@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>JavaScript 客户端搜索示例</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 30px;
+    }
+
+    .search-box {
+      max-width: 600px;
+      margin: 0 auto 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 9px 15px;
+      border: none;
+      background: #4c8dff;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3a77e6;
+    }
+
+    .result-list {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .item {
+      background: #fff;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .item-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .highlight {
+      background: #fff3a6;
+    }
+  </style>
+</head>
+<body>
+
+<div class="search-box">
+  <h2>客户端数据搜索</h2>
+  <div class="search-row">
+    <input type="text" id="keyword" placeholder="输入关键字，如 JavaScript / 网络 / 数据库">
+    <button id="searchBtn">搜索</button>
+  </div>
+  <p id="resultCount" style="font-size: 14px; color: #666; margin-top: 8px;"></p>
+</div>
+
+<div id="resultList" class="result-list"></div>
+
+<script>
+  // ⭐⭐⭐ 数据直接写在代码里（不使用 JSON 文件）
+  const dataList = [
+    { title: "JavaScript 入门", desc: "学习变量、数组、对象、函数等基础语法。" },
+    { title: "JavaScript 高级编程", desc: "深入闭包、原型链、事件循环、异步等内容。" },
+    { title: "HTML & CSS 基础", desc: "网页结构、布局、色彩、字体、Flex 布局等。" },
+    { title: "数据库基础", desc: "SQL 查询、增删改查、关系型数据库基础知识。" },
+    { title: "计算机网络", desc: "HTTP、DNS、TCP/IP 协议以及网络传输机制。" },
+    { title: "Web 前后端交互", desc: "Ajax、Fetch、JSON、跨域、接口调用。" },
+    { title: "Web 性能优化", desc: "缓存、代码压缩、减少请求、懒加载、加速渲染。" }
+  ];
+
+  // 获取元素
+  const keywordInput = document.getElementById("keyword");
+  const resultList = document.getElementById("resultList");
+  const resultCount = document.getElementById("resultCount");
+  const searchBtn = document.getElementById("searchBtn");
+
+  function highlight(text, keyword) {
+    const reg = new RegExp(keyword, "ig");
+    return text.replace(reg, m => `<span class="highlight">${m}</span>`);
+  }
+
+  function search() {
+    const kw = keywordInput.value.trim().toLowerCase();
+    resultList.innerHTML = "";
+
+    if (kw === "") {
+      resultCount.textContent = "请输入关键字。";
+      return;
+    }
+
+    // ☆☆☆ 在客户端数组中查找
+    const results = dataList.filter(item =>
+      (item.title + item.desc).toLowerCase().includes(kw)
+    );
+
+    resultCount.textContent = `找到 ${results.length} 条数据。`;
+
+    if (results.length === 0) {
+      resultList.innerHTML =
+        "<div style='color:#999;'>没有匹配的数据。</div>";
+      return;
+    }
+
+    // ☆☆☆ 渲染结果
+    results.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "item";
+
+      div.innerHTML = `
+        <div class="item-title">${highlight(item.title, kw)}</div>
+        <div>${highlight(item.desc, kw)}</div>
+      `;
+
+      resultList.appendChild(div);
+    });
+  }
+
+  // 点击搜索
+  searchBtn.addEventListener("click", search);
+
+  // 回车搜索
+  keywordInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") search();
+  });
+</script>
+
+</body>
+</html>
